@@ -36,7 +36,7 @@
 #include <epicsExport.h>
 
 #include "mcaRecord.h"
-#include "mca.h"
+#include "mcaDset.h"
 #include "drvMca.h"
 
 typedef enum {int32Type, float64Type, int32ArrayType} interfaceType;
@@ -76,21 +76,11 @@ static long read_array(mcaRecord *pmca);
 static void asynCallback(asynUser *pasynUser);
 static long findDrvInfo(mcaRecord *pmca, asynUser *pasynUser, char *drvInfoString, int command);
 
-typedef struct {
-    long            number;
-    DEVSUPFUN       report;
-    DEVSUPFUN       init;
-    DEVSUPFUN       init_record;
-    DEVSUPFUN       get_ioint_info;
-    long            (*send_msg)(mcaRecord *pmca, mcaCommand command, void *parg);
-    long            (*read_array)(mcaRecord *pmca);
-} mcaAsynDset;
-
-mcaAsynDset devMcaAsyn = {
+struct mcaDSET devMcaAsyn = {
     6,
     NULL,
     NULL,
-    (DEVSUPFUN)init_record,
+    init_record,
     NULL,
     send_msg,
     read_array
@@ -357,7 +347,7 @@ static void asynCallback(asynUser *pasynUser)
        pPvt->pasynInt32Array->read(pPvt->asynInt32ArrayPvt, pasynUser, 
                                    pPvt->data, pmca->nuse, &pPvt->nread);
        dbScanLock((dbCommon *)pmca);
-       ((long (*)(mcaRecord *))prset->process)(pmca);
+       prset->process((dbCommon *)pmca);
        dbScanUnlock((dbCommon *)pmca);
 
 
@@ -379,7 +369,7 @@ static void asynCallback(asynUser *pasynUser)
        pPvt->pasynFloat64->read(pPvt->asynFloat64Pvt, pasynUser, 
                                 &pPvt->dwellTime);
        dbScanLock((dbCommon *)pmca);
-       ((long (*)(mcaRecord *))prset->process)(pmca);
+       prset->process((dbCommon *)pmca);
        dbScanUnlock((dbCommon *)pmca);     
     } else {
         if (pmsg->interface == int32Type) {

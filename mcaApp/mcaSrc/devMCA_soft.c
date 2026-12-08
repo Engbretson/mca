@@ -30,33 +30,23 @@
 /*#include	<rec/dbCommon.h>*/
 
 #include	"mcaRecord.h"
-#include	"mca.h"
+#include "mcaDset.h"
 #include        "epicsExport.h"
 
 volatile int devMCA_softDebug = 0;
 
 /* Create DSET */
 static long init_record(mcaRecord *pmca);
-static long send_msg(mcaRecord *pmca, unsigned long msg, void *parg);
+static long send_msg(mcaRecord *pmca, mcaCommand msg, void *parg);
 static long read_array(mcaRecord *pmca);
-typedef struct {
-	long		number;
-	DEVSUPFUN	report;
-	DEVSUPFUN	init;
-	DEVSUPFUN	init_record;
-	DEVSUPFUN	get_ioint_info;
-	DEVSUPFUN	send_msg;
-	DEVSUPFUN	read_array;
-} MCA_SOFT_DSET;
-
-MCA_SOFT_DSET devMCA_soft = {
+struct mcaDSET devMCA_soft = {
 	6,
 	NULL,
 	NULL,
-	(DEVSUPFUN) init_record,
+	init_record,
 	NULL,
-	(DEVSUPFUN) send_msg,
-	(DEVSUPFUN) read_array
+	send_msg,
+	read_array
 };
 epicsExportAddress(dset, devMCA_soft);
 
@@ -71,7 +61,7 @@ static long init_record(mcaRecord *pmca)
 	return(0);
 }
 
-static long send_msg(mcaRecord *pmca, unsigned long msg, void *parg)
+static long send_msg(mcaRecord *pmca, mcaCommand msg, void *parg)
 {
 	epicsInt32 s=0, seq, nchans;
 

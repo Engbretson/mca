@@ -1,5 +1,7 @@
 TOP=../..
 include $(TOP)/configure/CONFIG
+
+USR_CFLAGS += -DUSE_TYPED_RSET
 #----------------------------------------
 #  ADD MACRO DEFINITIONS AFTER THIS LINE
 #=============================
